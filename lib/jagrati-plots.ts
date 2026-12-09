@@ -26,8 +26,8 @@ export function validPlotQuery(value: unknown): value is string {
     && /[0-9]/.test(normalizePlotNumber(value));
 }
 
-export function findPlotRecords(rows: PlotRecord[], query: string) {
+export function findPlotRecords(rows: PlotRecord[], query: string, plotColumn = 5) {
   const key = normalizePlotNumber(query);
   if (!key) return [];
-  return rows.filter(row => row.values[5].trim() && normalizePlotNumber(row.values[5]) === key);
+  return rows.filter(row => row.values[plotColumn].trim() && normalizePlotNumber(row.values[plotColumn]) === key);
 }

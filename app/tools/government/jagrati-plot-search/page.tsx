@@ -1,3 +1,4 @@
+import { JagratiTabs } from "@/components/jagrati-tabs";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -18,6 +19,7 @@ export default function JagratiPlotPage() {
         <h1 className="mt-3 text-3xl font-extrabold leading-snug tracking-tight text-slate-950 sm:text-4xl">भूखंड की जानकारी खोजें</h1>
         <p className="mt-3 text-base leading-7 text-slate-600 print:hidden">भूखंड क्रमांक लिखें और सदस्य, रजिस्ट्री व अन्य विवरण एक जगह देखें।</p>
       </div>
+      <JagratiTabs />
       <JagratiAccess />
     </main>
     <div className="print:hidden"><SiteFooter /></div>

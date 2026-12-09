@@ -11,6 +11,13 @@ import type { Tool } from "./types";
 
 export const tools: Tool[] = [
   {
+    slug: "jagrati-member-search",
+    name: "जागृति — कुल सदस्य / परिहारजी",
+    description: "कुल सदस्य सूची में भूखंड क्रमांक से सभी 16 विवरण खोजें",
+    category: "government", icon: "⌂", status: "available",
+    keywords: ["jagrati", "members", "parihar", "सदस्य", "परिहार", "भूखंड"],
+  },
+  {
     slug: "jagrati-plot-search",
     name: "जागृति — भूखंड की जानकारी",
     description: "भूखंड क्रमांक से सदस्य, रजिस्ट्री और पूरा विवरण खोजें",

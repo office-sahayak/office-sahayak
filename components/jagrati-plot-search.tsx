@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { memberFields } from "@/lib/jagrati-members";
 import { plotFields, validPlotQuery, type PlotRecord } from "@/lib/jagrati-plots";
 
-const groups = [
+const plotGroups = [
   { title: "सदस्य और भूखंड", columns: [0, 4, 6] },
   { title: "विक्रेता और पता", columns: [1, 3] },
   { title: "मूल सदस्य की रजिस्ट्री", columns: [7, 8] },
@@ -18,7 +19,16 @@ function CellValue({ record, column }: { record: PlotRecord; column: number }) {
     : <>{record.values[column] || "—"}</>;
 }
 
-export function JagratiPlotSearch({ onSessionExpired }: { onSessionExpired: () => void }) {
+export function JagratiPlotSearch({ onSessionExpired, members = false }: { onSessionExpired: () => void; members?: boolean }) {
+  const fields = members ? memberFields : plotFields;
+  const plotColumn = members ? 7 : 5;
+  const nameColumn = members ? 3 : 2;
+  const groups = members ? [
+    { title: "सदस्य और भूखंड", columns: [0, 1, 4, 6, 9, 13] },
+    { title: "विक्रेता और पता", columns: [2, 5] },
+    { title: "रजिस्ट्री विवरण", columns: [8, 10, 11, 12] },
+    { title: "टिप्पणी", columns: [14, 15] },
+  ] : plotGroups;
   const [number, setNumber] = useState("");
   const [searched, setSearched] = useState("");
   const [results, setResults] = useState<PlotRecord[]>([]);
@@ -43,7 +53,7 @@ export function JagratiPlotSearch({ onSessionExpired }: { onSessionExpired: () =
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 45_000);
     try {
-      const response = await fetch("/api/jagrati-plot-lookup", {
+      const response = await fetch(members ? "/api/jagrati-member-lookup" : "/api/jagrati-plot-lookup", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ plotNumber: number.trim() }), cache: "no-store", signal: controller.signal,
       });
@@ -96,18 +106,18 @@ export function JagratiPlotSearch({ onSessionExpired }: { onSessionExpired: () =
       {results.map((record, index) => <article key={record.sourceRow} className="jagrati-record overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm print:rounded-none print:shadow-none">
         <div className="border-b border-emerald-100 bg-[#edf6f1] px-5 py-5 sm:px-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><p className="text-sm font-semibold text-[#17624d]">{plotFields[5]}</p><h2 className="mt-1 text-2xl font-extrabold text-slate-950">{record.values[5]}</h2></div>
+            <div><p className="text-sm font-semibold text-[#17624d]">{fields[plotColumn]}</p><h2 className="mt-1 text-2xl font-extrabold text-slate-950">{record.values[plotColumn]}</h2></div>
             <span className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-slate-600">रिकॉर्ड {index + 1} / {results.length}</span>
           </div>
-          <p className="mt-4 text-sm font-semibold text-[#17624d]">{plotFields[2]}</p>
-          <p className="mt-1 break-words text-xl font-bold leading-8 text-slate-950"><CellValue record={record} column={2} /></p>
+          <p className="mt-4 text-sm font-semibold text-[#17624d]">{fields[nameColumn]}</p>
+          <p className="mt-1 break-words text-xl font-bold leading-8 text-slate-950"><CellValue record={record} column={nameColumn} /></p>
         </div>
         <div className="divide-y divide-slate-100 px-5 sm:px-7">
           {groups.map(group => <section key={group.title} className="py-5">
             <h3 className="mb-4 text-base font-bold text-[#173f35]">{group.title}</h3>
-            <dl className={`grid gap-x-8 gap-y-5 ${group.columns.includes(12) ? "" : "sm:grid-cols-2"}`}>
+            <dl className={`grid gap-x-8 gap-y-5 ${group.title === "टिप्पणी" ? "" : "sm:grid-cols-2"}`}>
               {group.columns.map(column => <div key={column}>
-                <dt className="text-sm leading-6 text-slate-500">{plotFields[column]}</dt>
+                <dt className="text-sm leading-6 text-slate-500">{fields[column]}</dt>
                 <dd className="mt-1 whitespace-pre-wrap break-words text-base leading-7 text-slate-950"><CellValue record={record} column={column} /></dd>
               </div>)}
             </dl>

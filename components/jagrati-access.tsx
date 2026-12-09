@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { JagratiPlotSearch } from "@/components/jagrati-plot-search";
 
-export function JagratiAccess() {
+export function JagratiAccess({ members = false }: { members?: boolean }) {
   const [authenticated, setAuthenticated] = useState(false);
   const [checking, setChecking] = useState(true);
   const [password, setPassword] = useState("");
@@ -47,7 +47,7 @@ export function JagratiAccess() {
       <button type="button" onClick={logout} disabled={busy} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700">बाहर निकलें</button>
     </div>
     {message && <p role="status" className="mb-4 text-base text-amber-900">{message}</p>}
-    <JagratiPlotSearch onSessionExpired={() => { setAuthenticated(false); setMessage("सत्र समाप्त हुआ। कृपया पासवर्ड फिर दर्ज करें।"); }} />
+    <JagratiPlotSearch members={members} onSessionExpired={() => { setAuthenticated(false); setMessage("सत्र समाप्त हुआ। कृपया पासवर्ड फिर दर्ज करें।"); }} />
   </>;
   return <form onSubmit={login} className="max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
     <h2 className="text-xl font-bold text-slate-900">सुरक्षित प्रवेश</h2>
