@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPrivateAuditData, normalizeRegistration, findAuditorContact } from "@/lib/office-audit-data";
 
+import { getNameIndex, normalizeName, searchNames } from "@/lib/server/society-name-search";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const attempts = new Map<string, { count: number; expires: number }>();
@@ -23,6 +25,30 @@ export async function POST(request: NextRequest) {
 
   let input: unknown;
   try { input = await request.json(); } catch { return reply({ message: "अमान्य अनुरोध।" }, 400); }
+  const name = (input as { societyName?: unknown })?.societyName;
+  if (name !== undefined) {
+    if (typeof name !== "string" || name.length > 180 || !/[a-zA-Z]/.test(name) ||
+        normalizeName(name).replace(/ /g, "").length < 3) {
+      return reply({ message: "संस्था के नाम के कम से कम 3 अक्षर अंग्रेज़ी में लिखें।" }, 400);
+    }
+    const entries = getNameIndex();
+    if (!entries) return reply({ message: "नाम से खोज अभी उपलब्ध नहीं है।" }, 503);
+    const matches = searchNames(entries, name);
+    if (!matches.length) return reply({ found: false, message: "इस नाम से संस्था नहीं मिली। स्पेलिंग बदलकर या नाम का छोटा हिस्सा लिखकर देखें।" }, 404);
+    if (matches.length > 25) {
+      return reply({ found: false, message: matches.length + " संस्थाएँ मिलीं। नाम का एक और शब्द या स्थान जोड़ें।" }, 422);
+    }
+    const directory = getPrivateAuditData();
+    return reply({ found: true, results: matches.map(row => {
+      const contact = directory && findAuditorContact(row.contactAlias, directory.c);
+      return {
+        registrationNumber: row.registrationNumber,
+        societyName: row.societyName,
+        auditorName: row.auditorName,
+        mobileNumber: contact?.[2] || null,
+      };
+    }) });
+  }
   const registrationNumber = (input as { registrationNumber?: unknown })?.registrationNumber;
   if (typeof registrationNumber !== "string" || !/^[0-9]{1,12}(?:\/[0-9]{1,6})?$/.test(registrationNumber)) {
     return reply({ message: "पंजीयन क्रमांक अंक में लिखें; जरूरत होने पर 1773/96 जैसा क्रमांक भी दर्ज कर सकते हैं।" }, 400);
